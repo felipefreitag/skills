@@ -28,6 +28,7 @@ Fixed rules that apply to every invocation:
 - Never use subagents (Agent/Explore) for codebase exploration — subagents do not inherit the worktree's working directory and will read from the original repo
 - Explore using Glob, Grep, and Read directly with relative paths or the worktree's absolute path
 - Do not proceed to Step 5 until the validation gate is cleared
+- Step 4 questions must be open-ended and presented in the Business/Technical output format — never as multiple-choice option pickers, never with a recommended answer. If you find yourself proposing implementation options, you have skipped validation: go back
 - Err on the side of asking questions over skipping them — but don't ask for the sake of it
 
 ---
@@ -46,6 +47,7 @@ Fixed rules that apply to every invocation:
 
 **Step 5 — Implementation plan:**
 - **Approach** — summary of the solution
+- **Reproduction / setup** — how to reproduce the bug, or setup required before the fix (omit when not relevant)
 - **Files** — files to create or modify
 - **Implementation Details** — key decisions and patterns
 - **Testing Strategy** — what to test and how
@@ -104,7 +106,7 @@ Evaluate the issue against what you found in the code:
 - Are edge cases addressed? Did the code reveal any the issue missed?
 - Are dependencies or prerequisites accounted for?
 
-Ask questions grouped by Business and Technical using the Output Format above.
+The user has not read the issue recently and has no context. Before asking anything, restate the problem in one or two sentences and summarize what you found in the code. Then ask questions grouped by Business and Technical using the Output Format above. Ask Business questions whenever relevance or value isn't already settled — an obvious technical path does not make business validation unnecessary.
 
 **Do not proceed to Step 5 until:**
 1. The user has answered your questions, OR
@@ -113,6 +115,6 @@ Ask questions grouped by Business and Technical using the Output Format above.
 
 ### Step 5: Plan
 
-Enter plan mode. Produce the implementation plan using the Output Format above.
+Enter plan mode. Produce the implementation plan using the Output Format above. For bugs, make reproducing the issue the first implementation step; when setup is required before the fix, list it. Omit reproduction/setup when not relevant — it depends on the context.
 
 Present the plan and wait for the user's approval before writing any code.
