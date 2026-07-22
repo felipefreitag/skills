@@ -11,7 +11,7 @@ Extract these from the user's request before starting:
 
 - **ISSUE_ID** — the Linear issue identifier (e.g., `ABC-123`); extract from any format including full URLs
 - **REPO** — inferred from current working directory
-- **VISIBILITY** — whether the repo is `public` or `private`; check your mental model for this repo first; if not recorded, ask the user once and store it
+- **VISIBILITY** — whether the repo is `public` or `private`; check memory for this repo first; if not recorded, ask the user once and remember it
 
 If ISSUE_ID cannot be extracted, ask before proceeding.
 
@@ -24,7 +24,7 @@ Fixed rules that apply to every invocation:
 - Follow steps in order — do not skip or reorder
 - Never include the Linear issue identifier in the branch name for **public** repos — issue IDs are private and must not be exposed
 - Always include the Linear issue identifier as a suffix in the branch name for **private** repos (e.g., `fix-broken-auth-redirect-ABC-123`) — it aids traceability
-- Persist repo VISIBILITY in your mental model so you never ask twice for the same repo
+- Persist repo VISIBILITY in memory so you never ask twice for the same repo
 - Never use subagents (Agent/Explore) for codebase exploration — subagents do not inherit the worktree's working directory and will read from the original repo
 - Explore using Glob, Grep, and Read directly with relative paths or the worktree's absolute path
 - Do not proceed to Step 5 until the validation gate is cleared
@@ -81,9 +81,17 @@ Derive a branch name:
 
    Strip special characters. No slashes. Keep under ~60 chars.
 
-3. **Create the worktree** using `EnterWorktree` with `name` set to the branch slug. It places the worktree in `.claude/worktrees/` and switches your working directory into it.
+3. **Create the worktree** outside the repo, branched from the remote default branch (never local HEAD — it may be stale):
+   ```bash
+   git fetch origin
+   mkdir -p ~/resend/<repo>-worktrees
+   git worktree add -b <slug> ~/resend/<repo>-worktrees/<slug> origin/<default-branch>
+   ```
+   Then switch the session into it with `EnterWorktree` passing `path: ~/resend/<repo>-worktrees/<slug>`.
 
-Run `pnpm install` in the worktree. Tell the user the branch and worktree are ready.
+4. **Install and build**: run `pnpm install` in the worktree. If the repo has workspace packages (`pnpm-workspace.yaml` exists — monorepo, react-email), also run the root `build` script — typecheck fails on unbuilt workspace packages like `@resend/utils` otherwise.
+
+Tell the user the branch and worktree are ready.
 
 ### Step 3: Explore the codebase
 
