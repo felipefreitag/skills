@@ -87,9 +87,9 @@ Derive a branch name:
    mkdir -p ~/resend/<repo>-worktrees
    git worktree add -b <slug> ~/resend/<repo>-worktrees/<slug> origin/<default-branch>
    ```
-   Then switch the session into it with `EnterWorktree` passing `path: ~/resend/<repo>-worktrees/<slug>`.
+   Then switch the session into it with `EnterWorktree` passing the ABSOLUTE path: `path: /Users/ffv-resend/resend/<repo>-worktrees/<slug>`. Never use `~` in the path — EnterWorktree does not expand it and will resolve it relative to the repo.
 
-4. **Install and build**: run `pnpm install` in the worktree. If the repo has workspace packages (`pnpm-workspace.yaml` exists — monorepo, react-email), also run the root `build` script — typecheck fails on unbuilt workspace packages like `@resend/utils` otherwise.
+4. **Install and build**: run `pnpm install` in the worktree. If the repo has workspace packages (`pnpm-workspace.yaml` exists — monorepo, react-email), also build them — typecheck fails on unbuilt workspace packages like `@resend/utils` otherwise. In the monorepo the command is `pnpm build:packages`; elsewhere check the root package.json.
 
 Tell the user the branch and worktree are ready.
 
